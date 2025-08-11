@@ -1,0 +1,15 @@
+server:
+  port: 9596
+
+mysql:
+  username: root
+  password: root
+  host: 192.168.0.100
+  port: 3308
+  database: gin_online_mall
+
+jwt:
+  secret: your_jwt_secret
+
+
+

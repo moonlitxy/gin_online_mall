@@ -1,0 +1,1758 @@
+basePath: /
+definitions:
+  controller.AddToCartRequest:
+    properties:
+      product_id:
+        type: integer
+      quantity:
+        minimum: 1
+        type: integer
+    required:
+    - product_id
+    - quantity
+    type: object
+  controller.CreateCouponRequest:
+    properties:
+      code:
+        type: string
+      discount:
+        type: number
+      expires_at:
+        type: string
+      min_amount:
+        type: number
+      type:
+        enum:
+        - percentage
+        - fixed_amount
+        type: string
+      usage_limit:
+        type: integer
+    required:
+    - code
+    - discount
+    - expires_at
+    - type
+    type: object
+  controller.CreateFlashSaleRequest:
+    properties:
+      end_time:
+        type: string
+      name:
+        type: string
+      original_price:
+        type: number
+      product_id:
+        type: integer
+      sale_price:
+        type: number
+      start_time:
+        type: string
+      stock:
+        type: integer
+    required:
+    - end_time
+    - name
+    - original_price
+    - product_id
+    - sale_price
+    - start_time
+    - stock
+    type: object
+  controller.CreateOrderReviewRequest:
+    properties:
+      comment:
+        type: string
+      order_id:
+        type: integer
+      product_id:
+        type: integer
+      rating:
+        maximum: 5
+        minimum: 1
+        type: integer
+    required:
+    - order_id
+    - product_id
+    - rating
+    type: object
+  controller.CreatePaymentRequest:
+    properties:
+      amount:
+        type: number
+      order_id:
+        type: integer
+      payment_method:
+        type: string
+    required:
+    - amount
+    - order_id
+    - payment_method
+    type: object
+  controller.DistributeCouponRequest:
+    properties:
+      coupon_id:
+        type: integer
+    required:
+    - coupon_id
+    type: object
+  controller.HandlePaymentCallbackRequest:
+    properties:
+      status:
+        enum:
+        - completed
+        - failed
+        type: string
+      transaction_id:
+        type: string
+    required:
+    - status
+    - transaction_id
+    type: object
+  controller.LoginRequest:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  controller.ParticipateFlashSaleRequest:
+    properties:
+      flash_sale_id:
+        type: integer
+      quantity:
+        type: integer
+    required:
+    - flash_sale_id
+    - quantity
+    type: object
+  controller.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  controller.Response:
+    properties:
+      code:
+        type: integer
+      data: {}
+      message:
+        example: Success
+        type: string
+    type: object
+  controller.UpdateCartItemRequest:
+    properties:
+      quantity:
+        minimum: 0
+        type: integer
+    required:
+    - quantity
+    type: object
+  controller.UpdateOrderStatusRequest:
+    properties:
+      status:
+        type: string
+    required:
+    - status
+    type: object
+  controller.UseCouponRequest:
+    properties:
+      coupon_code:
+        type: string
+    required:
+    - coupon_code
+    type: object
+  model.CartItem:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      product:
+        allOf:
+        - $ref: '#/definitions/model.Product'
+        description: Belongs to Product
+      product_id:
+        type: integer
+      quantity:
+        type: integer
+      updated_at:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  model.Category:
+    properties:
+      createdAt:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  model.Coupon:
+    properties:
+      code:
+        type: string
+      createdAt:
+        type: string
+      discount:
+        description: Discount amount or percentage
+        type: number
+      expires_at:
+        type: string
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      min_amount:
+        description: Minimum order amount to use coupon
+        type: number
+      type:
+        description: e.g., "percentage", "fixed_amount"
+        type: string
+      updatedAt:
+        type: string
+      usage_limit:
+        description: How many times this coupon can be used in total
+        type: integer
+      used_count:
+        description: How many times this coupon has been used
+        type: integer
+    type: object
+  model.FlashSale:
+    properties:
+      createdAt:
+        type: string
+      end_time:
+        type: string
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      name:
+        type: string
+      original_price:
+        type: number
+      product:
+        $ref: '#/definitions/model.Product'
+      product_id:
+        description: Each product can only be in one flash sale at a time
+        type: integer
+      sale_price:
+        type: number
+      start_time:
+        type: string
+      stock:
+        description: Stock specifically for the flash sale
+        type: integer
+      updatedAt:
+        type: string
+    type: object
+  model.Order:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      order_items:
+        items:
+          $ref: '#/definitions/model.OrderItem'
+        type: array
+      status:
+        description: e.g., pending, completed, cancelled
+        type: string
+      total_amount:
+        type: number
+      updated_at:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  model.OrderItem:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      order_id:
+        type: integer
+      price:
+        description: Price at the time of order
+        type: number
+      product:
+        $ref: '#/definitions/model.Product'
+      product_id:
+        type: integer
+      quantity:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  model.OrderReview:
+    properties:
+      comment:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      order:
+        $ref: '#/definitions/model.Order'
+      order_id:
+        type: integer
+      product:
+        $ref: '#/definitions/model.Product'
+      product_id:
+        description: Which product in the order is being reviewed
+        type: integer
+      rating:
+        type: integer
+      updated_at:
+        type: string
+      user:
+        $ref: '#/definitions/model.User'
+      user_id:
+        type: integer
+    type: object
+  model.Payment:
+    properties:
+      amount:
+        type: number
+      created_at:
+        type: string
+      id:
+        type: integer
+      order:
+        $ref: '#/definitions/model.Order'
+      order_id:
+        type: integer
+      paid_at:
+        type: string
+      payment_method:
+        description: e.g., "Alipay", "WeChatPay", "CreditCard"
+        type: string
+      status:
+        description: e.g., "pending", "completed", "failed", "refunded"
+        type: string
+      transaction_id:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  model.Product:
+    properties:
+      category_id:
+        type: integer
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      price:
+        type: number
+      status:
+        description: '1: on sale, 0: off sale'
+        type: integer
+      stock:
+        type: integer
+      updatedAt:
+        type: string
+    type: object
+  model.User:
+    properties:
+      avatar:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      password:
+        type: string
+      phone:
+        type: string
+      status:
+        description: '1: normal, 0: disabled'
+        type: integer
+      updated_at:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  model.UserCoupon:
+    properties:
+      coupon:
+        $ref: '#/definitions/model.Coupon'
+      coupon_id:
+        type: integer
+      createdAt:
+        type: string
+      id:
+        type: integer
+      is_used:
+        type: boolean
+      updatedAt:
+        type: string
+      used_at:
+        type: string
+      user_id:
+        type: integer
+    type: object
+host: localhost:6666
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: This is a sample server for a Gin Online Mall API.
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Gin Online Mall API
+  version: "1.0"
+paths:
+  /api/v1/cart/clear:
+    delete:
+      description: 清空当前用户购物车中的所有商品。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 购物车已清空
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 用户未认证
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 清空购物车
+      tags:
+      - 购物车管理
+  /api/v1/cart/items:
+    get:
+      description: 获取当前用户购物车中的所有商品及其数量。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 购物车商品列表获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.CartItem'
+                  type: array
+              type: object
+        "401":
+          description: 用户未认证
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取购物车商品列表
+      tags:
+      - 购物车管理
+    post:
+      consumes:
+      - application/json
+      description: 将指定数量的商品添加到用户的购物车。
+      parameters:
+      - description: 添加购物车请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controller.AddToCartRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 商品成功添加到购物车
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 用户未认证
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 添加商品到购物车
+      tags:
+      - 购物车管理
+  /api/v1/cart/items/{product_id}:
+    delete:
+      description: 从用户的购物车中移除指定商品。
+      parameters:
+      - description: 商品ID
+        in: path
+        name: product_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 购物车商品移除成功
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 用户未认证
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 从购物车移除商品
+      tags:
+      - 购物车管理
+    put:
+      consumes:
+      - application/json
+      description: 更新购物车中指定商品的数量。如果数量为0，则移除该商品。
+      parameters:
+      - description: 商品ID
+        in: path
+        name: product_id
+        required: true
+        type: integer
+      - description: 更新购物车商品数量请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controller.UpdateCartItemRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 购物车商品数量更新成功
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 用户未认证
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 更新购物车商品数量
+      tags:
+      - 购物车管理
+  /api/v1/categories:
+    get:
+      description: 获取所有产品分类的列表。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取分类列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.Category'
+                  type: array
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取所有分类
+      tags:
+      - 分类管理
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的产品分类。
+      parameters:
+      - description: 分类信息
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/model.Category'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 分类创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Category'
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 创建新分类
+      tags:
+      - 分类管理
+  /api/v1/categories/{id}:
+    get:
+      description: 根据分类ID获取单个分类详情。
+      parameters:
+      - description: 分类ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取分类
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Category'
+              type: object
+        "400":
+          description: 无效的分类ID
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 分类未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取分类详情
+      tags:
+      - 分类管理
+    put:
+      consumes:
+      - application/json
+      description: 根据分类ID更新分类信息。
+      parameters:
+      - description: 分类ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 分类信息
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/model.Category'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 分类更新成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Category'
+              type: object
+        "400":
+          description: 无效的分类ID或请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 更新分类信息
+      tags:
+      - 分类管理
+  /api/v1/coupons:
+    get:
+      description: 获取所有优惠券的列表。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取优惠券列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.Coupon'
+                  type: array
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取所有优惠券
+      tags:
+      - 优惠券管理
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的优惠券。
+      parameters:
+      - description: 优惠券信息
+        in: body
+        name: coupon
+        required: true
+        schema:
+          $ref: '#/definitions/controller.CreateCouponRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 优惠券创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Coupon'
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 创建优惠券
+      tags:
+      - 优惠券管理
+  /api/v1/coupons/{id}:
+    get:
+      description: 根据优惠券ID获取单个优惠券详情。
+      parameters:
+      - description: 优惠券ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取优惠券
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Coupon'
+              type: object
+        "400":
+          description: 无效的优惠券ID
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 优惠券未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取优惠券详情
+      tags:
+      - 优惠券管理
+  /api/v1/coupons/distribute:
+    post:
+      consumes:
+      - application/json
+      description: 将指定优惠券分发给当前认证用户。
+      parameters:
+      - description: 优惠券分发请求
+        in: body
+        name: coupon
+        required: true
+        schema:
+          $ref: '#/definitions/controller.DistributeCouponRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 优惠券分发成功
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 用户未认证
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 分发优惠券给用户
+      tags:
+      - 优惠券管理
+  /api/v1/coupons/use:
+    post:
+      consumes:
+      - application/json
+      description: 用户使用优惠券。
+      parameters:
+      - description: 优惠券使用请求
+        in: body
+        name: coupon
+        required: true
+        schema:
+          $ref: '#/definitions/controller.UseCouponRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 优惠券使用成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Coupon'
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 用户未认证
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 使用优惠券
+      tags:
+      - 优惠券管理
+  /api/v1/flash-sales:
+    get:
+      description: 获取所有当前活跃的秒杀活动列表。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取活跃秒杀活动列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.FlashSale'
+                  type: array
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取所有活跃秒杀活动
+      tags:
+      - 秒杀管理
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的秒杀活动。
+      parameters:
+      - description: 秒杀活动信息
+        in: body
+        name: flashSale
+        required: true
+        schema:
+          $ref: '#/definitions/controller.CreateFlashSaleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 秒杀活动创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.FlashSale'
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 创建秒杀活动
+      tags:
+      - 秒杀管理
+  /api/v1/flash-sales/{id}:
+    get:
+      description: 根据秒杀活动ID获取单个秒杀活动详情。
+      parameters:
+      - description: 秒杀活动ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取秒杀活动
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.FlashSale'
+              type: object
+        "400":
+          description: 无效的秒杀活动ID
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 秒杀活动未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取秒杀活动详情
+      tags:
+      - 秒杀管理
+  /api/v1/flash-sales/participate:
+    post:
+      consumes:
+      - application/json
+      description: 用户参与指定的秒杀活动。
+      parameters:
+      - description: 参与秒杀请求
+        in: body
+        name: participation
+        required: true
+        schema:
+          $ref: '#/definitions/controller.ParticipateFlashSaleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功参与秒杀活动并创建订单
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 用户未认证
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 参与秒杀活动
+      tags:
+      - 秒杀管理
+  /api/v1/login:
+    post:
+      consumes:
+      - application/json
+      description: 用户通过提供用户名和密码进行登录，成功后返回 JWT token。
+      parameters:
+      - description: 登录请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controller.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 登录成功，返回token
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 认证失败
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      summary: 用户登录
+      tags:
+      - 用户管理
+  /api/v1/order-reviews:
+    post:
+      consumes:
+      - application/json
+      description: 为已完成的订单商品创建评价。
+      parameters:
+      - description: 订单评价信息
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/controller.CreateOrderReviewRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 订单评价创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.OrderReview'
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 用户未认证
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 创建订单评价
+      tags:
+      - 订单评价管理
+  /api/v1/order-reviews/{id}:
+    get:
+      description: 根据评价ID获取单个订单评价详情。
+      parameters:
+      - description: 评价ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取订单评价
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.OrderReview'
+              type: object
+        "400":
+          description: 无效的评价ID
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 评价未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取订单评价详情
+      tags:
+      - 订单评价管理
+  /api/v1/orders:
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新订单
+      parameters:
+      - description: 订单信息
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/model.Order'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 订单创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Order'
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 创建订单
+      tags:
+      - 订单
+  /api/v1/orders/{id}:
+    get:
+      consumes:
+      - application/json
+      description: 根据订单ID获取订单详情
+      parameters:
+      - description: 订单ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 订单详情获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Order'
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 订单未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取订单详情
+      tags:
+      - 订单
+  /api/v1/orders/{id}/status:
+    put:
+      consumes:
+      - application/json
+      description: 更新指定订单的状态
+      parameters:
+      - description: 订单ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 订单状态更新请求
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/controller.UpdateOrderStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 订单状态更新成功
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 订单未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 更新订单状态
+      tags:
+      - 订单
+  /api/v1/payments:
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的支付记录
+      parameters:
+      - description: 支付信息
+        in: body
+        name: payment
+        required: true
+        schema:
+          $ref: '#/definitions/controller.CreatePaymentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 支付创建成功
+          schema:
+            $ref: '#/definitions/model.Payment'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 内部服务器错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 创建支付
+      tags:
+      - Payment
+  /api/v1/payments/callback:
+    post:
+      consumes:
+      - application/json
+      description: 处理第三方支付平台的回调通知
+      parameters:
+      - description: 支付回调信息
+        in: body
+        name: callback
+        required: true
+        schema:
+          $ref: '#/definitions/controller.HandlePaymentCallbackRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 支付回调处理成功
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 内部服务器错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      summary: 处理支付回调
+      tags:
+      - Payment
+  /api/v1/payments/order/{order_id}:
+    get:
+      consumes:
+      - application/json
+      description: 根据订单ID获取支付详情
+      parameters:
+      - description: 订单ID
+        in: path
+        name: order_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取支付信息
+          schema:
+            $ref: '#/definitions/model.Payment'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 支付信息未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 内部服务器错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取订单支付信息
+      tags:
+      - Payment
+  /api/v1/products:
+    get:
+      description: 获取所有产品的列表。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取产品列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.Product'
+                  type: array
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取所有产品
+      tags:
+      - 产品管理
+    post:
+      consumes:
+      - application/json
+      description: 创建一个新的产品记录。
+      parameters:
+      - description: 产品信息
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/model.Product'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 产品创建成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Product'
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 创建新产品
+      tags:
+      - 产品管理
+  /api/v1/products/{id}:
+    delete:
+      description: 根据产品ID删除产品。
+      parameters:
+      - description: 产品ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 产品删除成功
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "400":
+          description: 无效的产品ID
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 删除产品
+      tags:
+      - 产品管理
+    get:
+      description: 根据产品ID获取单个产品详情。
+      parameters:
+      - description: 产品ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取产品
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Product'
+              type: object
+        "400":
+          description: 无效的产品ID
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 产品未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取产品详情
+      tags:
+      - 产品管理
+    put:
+      consumes:
+      - application/json
+      description: 根据产品ID更新产品信息。
+      parameters:
+      - description: 产品ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 产品信息
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/model.Product'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 产品更新成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/model.Product'
+              type: object
+        "400":
+          description: 无效的产品ID或请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 更新产品信息
+      tags:
+      - 产品管理
+  /api/v1/register:
+    post:
+      consumes:
+      - application/json
+      description: 用户通过提供用户名、密码、邮箱和电话进行注册。
+      parameters:
+      - description: 注册请求
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controller.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 注册成功
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      summary: 用户注册
+      tags:
+      - 用户管理
+  /api/v1/user/coupons:
+    get:
+      description: 获取当前认证用户的所有优惠券。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取用户优惠券列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.UserCoupon'
+                  type: array
+              type: object
+        "401":
+          description: 用户未认证
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取用户优惠券
+      tags:
+      - 优惠券管理
+  /api/v1/user/orders:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前用户的所有订单列表
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 用户订单列表获取成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/controller.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/model.Order'
+                  type: array
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取用户所有订单
+      tags:
+      - 订单
+  /order-reviews:
+    get:
+      consumes:
+      - application/json
+      description: 获取所有订单评价列表
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取订单评价列表
+          schema:
+            items:
+              $ref: '#/definitions/model.OrderReview'
+            type: array
+        "500":
+          description: 内部服务器错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 获取所有订单评价
+      tags:
+      - 订单评价管理
+  /order-reviews/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 根据ID删除订单评价
+      parameters:
+      - description: 订单评价ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: 成功删除订单评价
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 订单评价未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 内部服务器错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 删除订单评价
+      tags:
+      - OrderReview
+    put:
+      consumes:
+      - application/json
+      description: 根据ID更新订单评价
+      parameters:
+      - description: 订单评价ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 订单评价信息
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/model.OrderReview'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功更新订单评价
+          schema:
+            $ref: '#/definitions/model.OrderReview'
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "404":
+          description: 订单评价未找到
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 内部服务器错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      security:
+      - ApiKeyAuth: []
+      summary: 更新订单评价
+      tags:
+      - OrderReview
+  /products/{product_id}/reviews:
+    get:
+      consumes:
+      - application/json
+      description: 根据商品ID获取所有评价
+      parameters:
+      - description: 商品ID
+        in: path
+        name: product_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功获取商品评价列表
+          schema:
+            items:
+              $ref: '#/definitions/model.OrderReview'
+            type: array
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+        "500":
+          description: 内部服务器错误
+          schema:
+            $ref: '#/definitions/controller.Response'
+      summary: 获取商品的评价
+      tags:
+      - OrderReview
+swagger: "2.0"

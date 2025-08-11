@@ -1,0 +1,27 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea/
+.vscode/
+
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Logs
+logs/
+
+# Test files
+*_test.go
+
+# Local modules
+go.sum
+go.mod
+
+# Other
+tmp/
+vendor/

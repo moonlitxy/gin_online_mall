@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'gin_online_mall'
+    static_configs:
+      - targets: ['app:9596']

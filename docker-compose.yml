@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "9596:9596"
+    depends_on:
+      - db
+    environment:
+      # These should match your config/config.yaml settings or be overridden
+      MYSQL_HOST: 192.168.0.100
+      MYSQL_PORT: 3308
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      MYSQL_DBNAME: gin_online_mall
+    volumes:
+      - ./logs:/app/logs # Mount volume for logs
+
+  db:
+    image: mysql:8.0
+    ports:
+      - "3308:3308"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: gin_online_mall
+    volumes:
+      - db_data:/var/lib/mysql # Persist database data
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus
+    command: --config.file=/etc/prometheus/prometheus.yml
+    depends_on:
+      - app
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  db_data:
+  grafana_data:
